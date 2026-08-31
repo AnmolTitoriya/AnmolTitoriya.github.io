@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnmolTitoriya — Projects</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card-bg: #ffffff;
+    --border: #e4e1da;
+    --text: #221e18;
+    --muted: #6b6558;
+    --accent: #7a1f2d;
+    --accent-soft: #f3e6e2;
+    --shadow: 0 1px 2px rgba(20,16,8,0.06), 0 8px 24px rgba(20,16,8,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16140f;
+      --card-bg: #1f1c16;
+      --border: #322d24;
+      --text: #f1ede4;
+      --muted: #a49c8b;
+      --accent: #e08c6b;
+      --accent-soft: #2c211c;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    padding: 48px 24px 80px;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  header { margin-bottom: 40px; }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  a.card {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  a.card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .card-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.4;
+    min-height: 19px;
+  }
+
+  .card-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.2px;
+  }
+
+  .card-link::after { content: " →"; }
+
+  .state {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 20px 0;
+  }
+
+  .state.error { color: var(--accent); }
+
+  footer {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AnmolTitoriya</h1>
+      <p>Live GitHub Pages projects — this list updates itself as new ones go live.</p>
+    </header>
+
+    <div id="grid" class="grid"></div>
+    <div id="state" class="state">Loading projects…</div>
+
+    <footer>
+      Pulled live from the <a href="https://github.com/AnmolTitoriya?tab=repositories" target="_blank" rel="noopener">GitHub API</a> — nothing hardcoded.
+    </footer>
+  </div>
+
+<script>
+(function () {
+  var USER = 'AnmolTitoriya';
+  var gridEl = document.getElementById('grid');
+  var stateEl = document.getElementById('state');
+
+  // Static fallback used only if the GitHub API call fails (e.g. rate limit).
+  var FALLBACK = [
+    { name: 'iPaudiophileLabel', description: 'iPaudiophile shipping label generator' },
+    { name: 'QRinator', description: 'QR tag generator' },
+    { name: 'profolio', description: 'Personal portfolio' },
+    { name: 'BDD_label', description: 'Book Dragons Den shipping label generator' },
+    { name: 'BDD_Bookmark', description: 'Book Dragons Den bookmark generator' }
+  ];
+
+  function render(repos) {
+    if (!repos.length) {
+      stateEl.textContent = 'No published projects yet.';
+      return;
+    }
+    stateEl.style.display = 'none';
+    gridEl.innerHTML = '';
+    repos.forEach(function (r) {
+      var a = document.createElement('a');
+      a.className = 'card';
+      a.href = 'https://' + USER.toLowerCase() + '.github.io/' + r.name + '/';
+      a.target = '_blank';
+      a.rel = 'noopener';
+
+      var name = document.createElement('div');
+      name.className = 'card-name';
+      name.textContent = r.name;
+
+      var desc = document.createElement('div');
+      desc.className = 'card-desc';
+      desc.textContent = r.description || '';
+
+      var link = document.createElement('div');
+      link.className = 'card-link';
+      link.textContent = 'View project';
+
+      a.appendChild(name);
+      a.appendChild(desc);
+      a.appendChild(link);
+      gridEl.appendChild(a);
+    });
+  }
+
+  fetch('https://api.github.com/users/' + USER + '/repos?per_page=100&type=owner')
+    .then(function (res) {
+      if (!res.ok) throw new Error('GitHub API returned ' + res.status);
+      return res.json();
+    })
+    .then(function (repos) {
+      var pages = repos
+        .filter(function (r) { return r.has_pages && !r.private && r.name.toLowerCase() !== (USER + '.github.io').toLowerCase(); })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); })
+        .map(function (r) { return { name: r.name, description: r.description }; });
+      render(pages);
+    })
+    .catch(function (err) {
+      console.error(err);
+      stateEl.textContent = 'Could not reach the GitHub API right now — showing the last known list.';
+      stateEl.classList.add('error');
+      render(FALLBACK);
+      stateEl.style.display = 'block';
+    });
+})();
+</script>
+</body>
+</html>
