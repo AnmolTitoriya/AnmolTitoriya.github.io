@@ -112,15 +112,14 @@
 
   .stamp {
     position: absolute;
-    top: 12px;
-    right: 14px;
-    width: 24px;
-    height: 24px;
-    border-radius: 47% 53% 50% 50% / 50% 47% 53% 50%;
-    background: var(--blood);
-    opacity: 0.82;
+    background: radial-gradient(circle at 35% 32%, var(--blood-bright), var(--blood) 52%, transparent 76%);
+    opacity: 0.7;
     mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 0;
   }
+
+  .card-name, .card-desc, .card-link { position: relative; z-index: 1; }
 
   .card-name {
     font-family: 'Outfit', 'Space Grotesk', sans-serif;
@@ -221,8 +220,21 @@
       a.target = '_blank';
       a.rel = 'noopener';
 
+      var BLOBS = [
+        '44% 56% 61% 39% / 49% 44% 56% 51%',
+        '58% 42% 39% 61% / 41% 55% 45% 59%',
+        '35% 65% 55% 45% / 60% 38% 62% 40%',
+        '65% 35% 48% 52% / 45% 60% 40% 55%'
+      ];
       var stamp = document.createElement('div');
       stamp.className = 'stamp';
+      var size = Math.round(60 + Math.random() * 60); // 60-120px, big
+      stamp.style.width = size + 'px';
+      stamp.style.height = size + 'px';
+      stamp.style.top = Math.round(Math.random() * 70 - 15) + '%';
+      stamp.style.left = Math.round(Math.random() * 70 - 15) + '%';
+      stamp.style.borderRadius = BLOBS[Math.floor(Math.random() * BLOBS.length)];
+      stamp.style.transform = 'rotate(' + Math.round(Math.random() * 50 - 25) + 'deg)';
 
       var name = document.createElement('div');
       name.className = 'card-name';
