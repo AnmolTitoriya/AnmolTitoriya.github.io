@@ -9,47 +9,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f5f2;
-    --card-bg: #ffffff;
-    --border: #e4e1da;
-    --text: #221e18;
-    --muted: #6b6558;
-    --accent: #7a1f2d;
-    --accent-soft: #f3e6e2;
-    --shadow: 0 1px 2px rgba(20,16,8,0.06), 0 8px 24px rgba(20,16,8,0.05);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16140f;
-      --card-bg: #1f1c16;
-      --border: #322d24;
-      --text: #f1ede4;
-      --muted: #a49c8b;
-      --accent: #e08c6b;
-      --accent-soft: #2c211c;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
-    }
+    --paper: #eadfc4;
+    --card-bg: #f6efd9;
+    --border: #cdb98d;
+    --ink: #2a1d12;
+    --muted: #7c6a4d;
+    --blood: #7a0f14;
+    --blood-deep: #52080b;
+    --blood-bright: #a51c1c;
+    --shadow: 0 2px 3px rgba(60,38,10,0.09), 0 12px 28px rgba(60,38,10,0.12);
   }
 
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.35), transparent 55%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/></svg>");
+    color: var(--ink);
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     padding: 48px 24px 80px;
   }
 
   .wrap { max-width: 900px; margin: 0 auto; }
 
-  header { margin-bottom: 40px; }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 44px;
+  }
+
+  .seal {
+    flex: none;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, var(--blood-bright), var(--blood) 60%, var(--blood-deep) 100%);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.25), inset 0 -3px 6px rgba(0,0,0,0.35), 0 3px 8px rgba(60,10,10,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .seal span {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #f3e3c8;
+    letter-spacing: 0.03em;
+  }
 
   h1 {
     font-family: 'Outfit', 'Space Grotesk', sans-serif;
     font-size: 32px;
     font-weight: 700;
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     letter-spacing: -0.02em;
   }
 
@@ -69,7 +86,8 @@
     display: block;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-top: 3px solid var(--blood);
+    border-radius: 8px;
     padding: 20px;
     text-decoration: none;
     color: inherit;
@@ -79,7 +97,7 @@
 
   a.card:hover {
     transform: translateY(-2px);
-    border-color: var(--accent);
+    border-color: var(--blood);
   }
 
   .card-name {
@@ -87,7 +105,7 @@
     font-size: 17px;
     font-weight: 600;
     margin: 0 0 6px;
-    color: var(--text);
+    color: var(--ink);
     word-break: break-word;
   }
 
@@ -100,10 +118,22 @@
   }
 
   .card-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--blood);
     letter-spacing: 0.2px;
+  }
+
+  .card-link::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--blood);
+    flex: none;
   }
 
   .state {
@@ -112,7 +142,7 @@
     padding: 20px 0;
   }
 
-  .state.error { color: var(--accent); }
+  .state.error { color: var(--blood); }
 
   footer {
     margin-top: 48px;
@@ -127,8 +157,11 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>AnmolTitoriya</h1>
-      <p>Live GitHub Pages projects — this list updates itself as new ones go live.</p>
+      <div class="seal"><span>AT</span></div>
+      <div>
+        <h1>AnmolTitoriya</h1>
+        <p>Live GitHub Pages projects — this list updates itself as new ones go live.</p>
+      </div>
     </header>
 
     <div id="grid" class="grid"></div>
