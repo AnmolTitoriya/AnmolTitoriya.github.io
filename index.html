@@ -108,7 +108,13 @@
     position: relative;
     z-index: 1;
     background-color: var(--paper-1);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/></svg>");
+    background-image:
+      radial-gradient(circle at 18% 25%, rgba(0,0,0,0.10), transparent 38%),
+      radial-gradient(circle at 75% 60%, rgba(0,0,0,0.08), transparent 42%),
+      radial-gradient(circle at 40% 85%, rgba(0,0,0,0.07), transparent 36%),
+      radial-gradient(circle at 90% 15%, rgba(255,255,255,0.15), transparent 30%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-blend-mode: multiply, multiply, multiply, screen, multiply;
     padding: 30px 26px 24px;
   }
 
