@@ -1,0 +1,18 @@
+# Anmol Titoriya
+
+> Anmol Titoriya is a .NET engineer based in Dehradun, India, and the founder of ipAudiophile, a marketplace for music players and hi-fi gear.
+
+## About
+
+- [Portfolio](https://anmoltitoriya.github.io/profolio/): work history, skills and projects in .NET, AWS, Angular and React
+- [ipAudiophile](https://ipaudiophile.in/about): the marketplace, and who runs it
+- [GitHub](https://github.com/AnmolTitoriya): public code
+- [LinkedIn](https://www.linkedin.com/in/anmoltitoriya/): professional profile
+
+## Live projects
+
+- [QRinator](https://anmoltitoriya.github.io/QRinator/): makes QR codes that look like kraft-paper tags
+- [QRGenerator](https://anmoltitoriya.github.io/QRGenerator/): the .NET WebAssembly QR encoder behind QRinator
+- [iPaudiophileLabel](https://anmoltitoriya.github.io/iPaudiophileLabel/): shipping label generator for ipAudiophile
+- [BDD_label](https://anmoltitoriya.github.io/BDD_label/): shipping label generator for Book Dragons Den
+- [BDD_Bookmark](https://anmoltitoriya.github.io/BDD_Bookmark/): bookmark generator for Book Dragons Den
