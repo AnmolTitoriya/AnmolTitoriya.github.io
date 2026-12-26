@@ -3,318 +3,293 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AnmolTitoriya — Projects</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Anmol Titoriya | Projects</title>
+<meta name="description" content="Live projects by Anmol Titoriya: QR tag and label generators, a bookmark maker and a portfolio. Each one opens and runs in the browser.">
+<link rel="canonical" href="https://anmoltitoriya.github.io/">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#2350CC">
+<link rel="preload" href="fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Pick the theme before the first paint. The key is the one /profolio/ uses, so both pages share the choice.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <style>
+  /* The hi-fi HUD look of ipaudiophile.in, with the same tokens and self-hosted fonts (SIL OFL) as /profolio/. */
+  @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Pacifico"; src: url("fonts/Pacifico-400-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
   :root {
-    --bg: #131313;
-    --paper-1: #cdc8bd;
-    --paper-2: #b7b2a6;
-    --paper-3: #dad6cb;
-    --ink: #2b2a27;
-    --cream: #d8d4c8;
-    --muted: #6d685f;
-    --muted-light: #a8a396;
-    --rim: #e6e2d5;
-    --blood: #8a1015;
-    --blood-deep: #4d0a0d;
-    --blood-bright: #c22626;
+    --bg: #070a10; --surface: #0c1119; --text: #e6ecf8; --muted: #8b96ae;
+    --hud: #4fd1ff; --hair: rgba(120, 160, 255, .13); --line: rgba(120, 160, 255, .26); --grid: rgba(120, 160, 255, .055);
+    --hero: #2350cc; --navy: #041a45; --brand-red: #e4122b; --r: .4rem;
+    --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eff2f6; --surface: #f9fafc; --text: #0b1222; --muted: #566078;
+    --hud: #0868a6; --hair: rgba(15, 46, 109, .12); --line: rgba(15, 46, 109, .24); --grid: rgba(15, 46, 109, .05);
+    --hero: #2d5bd8;
+    color-scheme: light;
   }
 
-  * { box-sizing: border-box; }
-
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 62.5%; -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0;
-    background-color: var(--bg);
-    background-image:
-      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.05), transparent 55%),
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/></svg>");
-    color: var(--cream);
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    padding: 48px 24px 80px;
+    margin: 0; color: var(--text); font: 400 1.7rem/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    background: var(--bg) linear-gradient(var(--grid) 1px, transparent 1px) center top / 6.4rem 6.4rem;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--hud); outline-offset: 3px; }
+  .wrap { width: min(128rem, 100% - 8vw); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 1.2rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+
+  /* Corner brackets: eight 1px strokes drawn as backgrounds. */
+  .brackets::after {
+    content: ""; position: absolute; inset: calc(var(--bo, 0rem) * -1); pointer-events: none; transition: inset .45s var(--ease);
+    background:
+      linear-gradient(var(--bk), var(--bk)) 0 0 / var(--bl) 1px no-repeat, linear-gradient(var(--bk), var(--bk)) 0 0 / 1px var(--bl) no-repeat,
+      linear-gradient(var(--bk), var(--bk)) 100% 0 / var(--bl) 1px no-repeat, linear-gradient(var(--bk), var(--bk)) 100% 0 / 1px var(--bl) no-repeat,
+      linear-gradient(var(--bk), var(--bk)) 0 100% / var(--bl) 1px no-repeat, linear-gradient(var(--bk), var(--bk)) 0 100% / 1px var(--bl) no-repeat,
+      linear-gradient(var(--bk), var(--bk)) 100% 100% / var(--bl) 1px no-repeat, linear-gradient(var(--bk), var(--bk)) 100% 100% / 1px var(--bl) no-repeat;
   }
 
-  .wrap { max-width: 900px; margin: 0 auto; }
-
-  header {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-bottom: 48px;
+  /* The blue front panel */
+  .hero {
+    color: #fff; padding: 2.4rem 0 5.6rem;
+    background: var(--hero);
+    background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+    background-size: 6.4rem 6.4rem; background-position: center top;
   }
-
-  .seal {
-    flex: none;
-    width: 62px;
-    height: 62px;
-    border-radius: 48% 52% 51% 49% / 52% 48% 53% 47%;
-    background: radial-gradient(circle at 34% 30%, var(--blood-bright), var(--blood) 60%, var(--blood-deep) 100%);
-    box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), inset 0 -3px 6px rgba(0,0,0,0.4), 0 0 0 6px rgba(138,16,21,0.12), 0 4px 10px rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: rotate(-4deg);
+  .hero :focus-visible { outline-color: #fff; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; }
+  .mark {
+    display: grid; place-items: center; flex: none; width: 5.2rem; height: 5.2rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%;
+    font-size: 1.7rem; font-weight: 800; letter-spacing: -.04em;
   }
-
-  .seal span {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700;
-    font-size: 20px;
-    color: #f3e3c8;
-    letter-spacing: 0.03em;
-    transform: rotate(4deg);
+  .topnav { display: flex; gap: .8rem; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 4.4rem; min-height: 4.4rem; padding: 0 1.6rem;
+    border: 1px solid rgba(255, 255, 255, .85); border-radius: var(--r); background: transparent; color: #fff; cursor: pointer;
+    font: 600 1.3rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; transition: background-color .2s, color .2s;
   }
+  .pill:hover { background: #fff; color: var(--hero); }
+  .pill--icon { padding: 0; }
+  .pill svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  :root[data-theme="light"] .sun, :root:not([data-theme="light"]) .moon { display: none; }
 
-  h1 {
-    font-family: 'Outfit', 'Space Grotesk', sans-serif;
-    font-size: 32px;
-    font-weight: 700;
-    margin: 0 0 4px;
-    letter-spacing: -0.02em;
-    color: var(--cream);
+  .name {
+    display: flex; flex-wrap: wrap; align-items: baseline; margin: 7.2rem 0 0;
+    font-size: clamp(6.4rem, 11.2vw, 15rem); font-weight: 800; line-height: 1; letter-spacing: -.065em;
   }
-
-  header p {
-    margin: 0;
-    color: var(--muted-light);
-    font-size: 14.5px;
+  .name__script {
+    margin-left: .16em; padding-right: .14em; font-family: "Pacifico", cursive; font-weight: 400; font-size: .74em; line-height: 1.3; letter-spacing: -.01em;
+    color: var(--brand-red); text-shadow: .04em .04em 0 var(--navy);
   }
+  .lead { max-width: 44ch; margin: 2rem 0 0; font-size: clamp(1.8rem, 1.6vw, 2.2rem); font-weight: 500; line-height: 1.45; }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 22px 18px;
+  /* Projects */
+  main { padding: 6.4rem 0 8rem; }
+  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; margin-bottom: 2.8rem; }
+  .bar h2 { margin: 0; font-size: 2.8rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+  .bar h2::before { content: "// "; color: var(--hud); }
+  .bar p { margin: 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.2rem; margin: 0; padding: 0; list-style: none; }
+  .card {
+    --bk: var(--line); --bl: 1.4rem; --bo: .6rem;
+    position: relative; display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r);
   }
+  .card:hover, .card:focus-visible { --bk: var(--hud); --bo: 0rem; border-color: var(--line); }
+  .card__shot { display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--hair); border-radius: var(--r) var(--r) 0 0; color: var(--muted); }
+  .card__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .card__body { display: flex; flex: 1; flex-direction: column; padding: 2rem; }
+  .card h3 { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .card p { margin: .6rem 0 2rem; font-size: 1.6rem; line-height: 1.5; color: var(--muted); }
+  .card__open { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 1.4rem; border-top: 1px solid var(--hair); color: var(--hud); }
 
-  a.card {
-    position: relative;
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5)) drop-shadow(0 14px 22px rgba(0,0,0,0.55));
-    transition: transform 0.15s ease;
+  footer { border-top: 1px solid var(--hair); background: var(--bg); color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 2.4rem; padding: 1.6rem 0; }
+  footer nav { display: flex; gap: 2.4rem; }
+  footer a { display: inline-flex; align-items: center; min-height: 4.4rem; }
+  footer a:hover { color: var(--hud); }
+
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem; } }
+  @media (max-width: 620px) {
+    .hero { padding-bottom: 4rem; }
+    .topnav { gap: .6rem; }
+    .pill { padding: 0 1.1rem; font-size: 1.2rem; letter-spacing: .06em; }
+    .pill--icon { padding: 0; }
+    .name { flex-direction: column; align-items: flex-start; margin-top: 4.8rem; font-size: 21vw; line-height: .9; }
+    .name__script { margin-left: 0; }
+    main { padding: 4.8rem 0 6.4rem; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
   }
-
-  .card-rim {
-    position: absolute;
-    inset: -6px;
-    background: var(--rim);
-    z-index: 0;
+  @media (max-width: 380px) {
+    .topbar { gap: .8rem; }
+    .topnav { gap: .4rem; }
+    .mark { width: 4.4rem; height: 4.4rem; }
+    .pill { padding: 0 .7rem; font-size: 1.1rem; letter-spacing: 0; }
+    .pill--icon { padding: 0; }
   }
-
-  .card-face {
-    position: relative;
-    z-index: 1;
-    background-color: var(--paper-1);
-    background-image:
-      radial-gradient(circle at 18% 25%, rgba(0,0,0,0.10), transparent 38%),
-      radial-gradient(circle at 75% 60%, rgba(0,0,0,0.08), transparent 42%),
-      radial-gradient(circle at 40% 85%, rgba(0,0,0,0.07), transparent 36%),
-      radial-gradient(circle at 90% 15%, rgba(255,255,255,0.15), transparent 30%),
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-    background-blend-mode: multiply, multiply, multiply, screen, multiply;
-    padding: 30px 26px 24px;
-  }
-
-  .grid a.card:nth-child(3n) .card-face { background-color: var(--paper-2); }
-  .grid a.card:nth-child(3n+1) .card-face { background-color: var(--paper-1); }
-  .grid a.card:nth-child(3n+2) .card-face { background-color: var(--paper-3); }
-
-  a.card:hover {
-    transform: translateY(-3px);
-  }
-
-  .stamp {
-    position: absolute;
-    background: radial-gradient(circle at 35% 32%, var(--blood-bright), var(--blood) 52%, transparent 76%);
-    opacity: 0.7;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .card-name, .card-desc, .card-link { position: relative; z-index: 1; }
-
-  .card-name {
-    font-family: 'Outfit', 'Space Grotesk', sans-serif;
-    font-size: 17px;
-    font-weight: 600;
-    margin: 0 26px 6px 0;
-    color: var(--ink);
-    word-break: break-word;
-  }
-
-  .card-desc {
-    font-size: 13.5px;
-    color: var(--muted);
-    margin: 0 0 14px;
-    line-height: 1.4;
-    min-height: 19px;
-  }
-
-  .card-link {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--blood);
-    letter-spacing: 0.2px;
-  }
-
-  .card-link::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--blood);
-    flex: none;
-  }
-
-  .state {
-    color: var(--muted-light);
-    font-size: 14px;
-    padding: 20px 0;
-  }
-
-  .state.error { color: var(--blood-bright); }
-
-  footer {
-    margin-top: 48px;
-    color: var(--muted-light);
-    font-size: 12.5px;
-    text-align: center;
-  }
-
-  footer a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="seal"><span>AT</span></div>
-      <div>
-        <h1>AnmolTitoriya</h1>
-        <p>Live GitHub Pages projects.</p>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <a class="mark" href="/" aria-label="Anmol Titoriya, home">AT</a>
+        <nav class="topnav" aria-label="Main">
+          <a class="pill" href="/profolio/">Portfolio</a>
+          <a class="pill" href="https://ipaudiophile.in/">ipAudiophile</a>
+          <button class="pill pill--icon" id="theme" type="button" aria-label="Switch theme">
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          </button>
+        </nav>
       </div>
-    </header>
+      <h1 class="name">
+        <span aria-hidden="true">Anmol</span><span class="name__script" aria-hidden="true">Titoriya</span><span class="sr-only">Anmol Titoriya</span>
+      </h1>
+      <p class="lead">Things I have built that you can open and use in the browser.</p>
+    </div>
+  </header>
 
-    <div id="grid" class="grid"></div>
-    <div id="state" class="state">Loading projects…</div>
+  <main>
+    <div class="wrap">
+      <div class="bar">
+        <h2>Projects</h2>
+        <p class="mono" id="count">6 live</p>
+      </div>
+      <!-- The script below adds newly published repositories and drops unpublished ones. A new project's screenshot goes in shots/<repo>.webp (960x600). -->
+      <ul class="grid" id="grid">
+        <li data-repo="BDD_Bookmark">
+          <a class="card brackets" href="/BDD_Bookmark/">
+            <span class="card__shot"><img src="shots/BDD_Bookmark.webp" alt="" width="960" height="600"></span>
+            <div class="card__body">
+              <h3>BDD_Bookmark</h3>
+              <p>Book Dragons Den bookmark generator</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+        <li data-repo="BDD_label">
+          <a class="card brackets" href="/BDD_label/">
+            <span class="card__shot"><img src="shots/BDD_label.webp" alt="" width="960" height="600"></span>
+            <div class="card__body">
+              <h3>BDD_label</h3>
+              <p>Book Dragons Den shipping label generator</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+        <li data-repo="iPaudiophileLabel">
+          <a class="card brackets" href="/iPaudiophileLabel/">
+            <span class="card__shot"><img src="shots/iPaudiophileLabel.webp" alt="" width="960" height="600"></span>
+            <div class="card__body">
+              <h3>iPaudiophileLabel</h3>
+              <p>iPaudiophile shipping label generator</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+        <li data-repo="profolio">
+          <a class="card brackets" href="/profolio/">
+            <span class="card__shot"><img src="shots/profolio.webp" alt="" width="960" height="600" loading="lazy"></span>
+            <div class="card__body">
+              <h3>profolio</h3>
+              <p>Personal portfolio - Software Engineer (.NET/C#, Azure &amp; AWS, Angular &amp; React). Built with React, Vite &amp; Tailwind CSS.</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+        <li data-repo="QRGenerator">
+          <a class="card brackets" href="/QRGenerator/">
+            <span class="card__shot"><img src="shots/QRGenerator.webp" alt="" width="960" height="600" loading="lazy"></span>
+            <div class="card__body">
+              <h3>QRGenerator</h3>
+              <p>QR code encoder for QRinator - .NET Core API and Blazor WASM module</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+        <li data-repo="QRinator">
+          <a class="card brackets" href="/QRinator/">
+            <span class="card__shot"><img src="shots/QRinator.webp" alt="" width="960" height="600" loading="lazy"></span>
+            <div class="card__body">
+              <h3>QRinator</h3>
+              <p>QR tag generator</p>
+              <span class="card__open mono">Open <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </main>
 
-    <footer>© 2026 Anmol Titoriya</footer>
-  </div>
+  <footer>
+    <div class="wrap mono">
+      <span>© 2026 Anmol Titoriya</span>
+      <nav aria-label="Elsewhere">
+        <a href="https://github.com/AnmolTitoriya">GitHub</a>
+        <a href="https://www.linkedin.com/in/anmoltitoriya/">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
 
 <script>
 (function () {
-  var USER = 'AnmolTitoriya';
-  var gridEl = document.getElementById('grid');
-  var stateEl = document.getElementById('state');
+  var root = document.documentElement, button = document.getElementById('theme');
+  function label() { button.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'); }
+  button.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
 
-  // Static fallback used only if the GitHub API call fails (e.g. rate limit).
-  var FALLBACK = [
-    { name: 'iPaudiophileLabel', description: 'iPaudiophile shipping label generator' },
-    { name: 'QRinator', description: 'QR tag generator' },
-    { name: 'profolio', description: 'Personal portfolio' },
-    { name: 'BDD_label', description: 'Book Dragons Den shipping label generator' },
-    { name: 'BDD_Bookmark', description: 'Book Dragons Den bookmark generator' }
-  ];
+  // Keep the list in step with GitHub. If the API can't be reached (offline, rate limit), the list in the page stays as it is.
+  var USER = 'AnmolTitoriya', grid = document.getElementById('grid');
 
-  // Generates a random torn-paper outline as a CSS clip-path polygon,
-  // jagged on all four sides rather than a clean rectangle.
-  function tornPolygon() {
-    var n = 6, jag = 7;
-    var pts = [];
-    function wobble(range) { return (Math.random() * 2 - 1) * range; }
-    for (var i = 0; i <= n; i++) pts.push([i / n * 100, Math.max(0, wobble(jag))]);
-    for (var i = 1; i <= n; i++) pts.push([100 - Math.max(0, -wobble(jag)), i / n * 100]);
-    for (var i = 1; i <= n; i++) pts.push([100 - i / n * 100, 100 - Math.max(0, -wobble(jag))]);
-    for (var i = 1; i < n; i++) pts.push([Math.max(0, wobble(jag)), 100 - i / n * 100]);
-    return 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + '% ' + p[1].toFixed(1) + '%'; }).join(', ') + ')';
-  }
-
-  function render(repos) {
-    if (!repos.length) {
-      stateEl.textContent = 'No published projects yet.';
-      return;
-    }
-    stateEl.style.display = 'none';
-    gridEl.innerHTML = '';
-    repos.forEach(function (r) {
-      var a = document.createElement('a');
-      a.className = 'card';
-      a.href = 'https://' + USER.toLowerCase() + '.github.io/' + r.name + '/';
-      a.target = '_blank';
-      a.rel = 'noopener';
-
-      var torn = tornPolygon();
-      var rim = document.createElement('div');
-      rim.className = 'card-rim';
-      rim.style.clipPath = torn;
-
-      var face = document.createElement('div');
-      face.className = 'card-face';
-      face.style.clipPath = torn;
-
-      var BLOBS = [
-        '44% 56% 61% 39% / 49% 44% 56% 51%',
-        '58% 42% 39% 61% / 41% 55% 45% 59%',
-        '35% 65% 55% 45% / 60% 38% 62% 40%',
-        '65% 35% 48% 52% / 45% 60% 40% 55%'
-      ];
-      var stamp = document.createElement('div');
-      stamp.className = 'stamp';
-      var size = Math.round(60 + Math.random() * 60); // 60-120px, big
-      stamp.style.width = size + 'px';
-      stamp.style.height = size + 'px';
-      stamp.style.top = Math.round(Math.random() * 70 - 15) + '%';
-      stamp.style.left = Math.round(Math.random() * 70 - 15) + '%';
-      stamp.style.borderRadius = BLOBS[Math.floor(Math.random() * BLOBS.length)];
-      stamp.style.transform = 'rotate(' + Math.round(Math.random() * 50 - 25) + 'deg)';
-
-      var name = document.createElement('div');
-      name.className = 'card-name';
-      name.textContent = r.name;
-
-      var desc = document.createElement('div');
-      desc.className = 'card-desc';
-      desc.textContent = r.description || '';
-
-      var link = document.createElement('div');
-      link.className = 'card-link';
-      link.textContent = 'View project';
-
-      face.appendChild(stamp);
-      face.appendChild(name);
-      face.appendChild(desc);
-      face.appendChild(link);
-      a.appendChild(rim);
-      a.appendChild(face);
-      gridEl.appendChild(a);
-    });
+  function card(repo) {
+    var li = grid.querySelector('li').cloneNode(true), shot = li.querySelector('.card__shot'), img = shot.querySelector('img');
+    li.dataset.repo = repo.name;
+    li.querySelector('a').href = '/' + encodeURIComponent(repo.name) + '/';
+    li.querySelector('h3').textContent = repo.name;
+    li.querySelector('p').textContent = repo.description || '';
+    img.onerror = function () { shot.className += ' mono'; shot.textContent = repo.language || 'Live'; }; // no screenshot yet
+    img.src = 'shots/' + encodeURIComponent(repo.name) + '.webp';
+    return li;
   }
 
   fetch('https://api.github.com/users/' + USER + '/repos?per_page=100&type=owner')
-    .then(function (res) {
-      if (!res.ok) throw new Error('GitHub API returned ' + res.status);
-      return res.json();
-    })
+    .then(function (res) { if (!res.ok) throw new Error('GitHub API returned ' + res.status); return res.json(); })
     .then(function (repos) {
-      var pages = repos
-        .filter(function (r) { return r.has_pages && !r.private && r.name.toLowerCase() !== (USER + '.github.io').toLowerCase(); })
-        .sort(function (a, b) { return a.name.localeCompare(b.name); })
-        .map(function (r) { return { name: r.name, description: r.description }; });
-      render(pages);
+      var live = repos
+        .filter(function (r) { return r.has_pages && !r.private && r.name.toLowerCase() !== USER.toLowerCase() + '.github.io'; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!live.length) return;
+      var have = {};
+      grid.querySelectorAll('li').forEach(function (li) { have[li.dataset.repo] = li; });
+      var items = live.map(function (r) {
+        if (!have[r.name]) return card(r);
+        if (r.description) have[r.name].querySelector('p').textContent = r.description;
+        return have[r.name];
+      });
+      var same = items.length === grid.children.length && items.every(function (li, i) { return grid.children[i] === li; });
+      if (!same) grid.replaceChildren.apply(grid, items);
+      document.getElementById('count').textContent = items.length + ' live';
     })
-    .catch(function (err) {
-      console.error(err);
-      stateEl.textContent = 'Could not reach the GitHub API right now — showing the last known list.';
-      stateEl.classList.add('error');
-      render(FALLBACK);
-      stateEl.style.display = 'block';
-    });
+    .catch(function (err) { console.warn('Showing the saved project list:', err.message); });
 })();
 </script>
 </body>
